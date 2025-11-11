@@ -126,9 +126,13 @@ al::optional<std::string> AmbDecConf::load(const char *fname) noexcept
         }
         else if(scope == ReaderScope::LFMatrix || scope == ReaderScope::HFMatrix)
         {
-            auto &gains = (scope == ReaderScope::LFMatrix) ? LFOrderGain : HFOrderGain;
-            auto *matrix = (scope == ReaderScope::LFMatrix) ? LFMatrix : HFMatrix;
-            auto &pos = (scope == ReaderScope::LFMatrix) ? lfmatrix_pos : hfmatrix_pos;
+            auto gains = (scope == ReaderScope::LFMatrix)
+                ? al::span<float>(LFOrderGain)
+                : al::span<float>(HFOrderGain);
+
+            auto* matrix = (scope == ReaderScope::LFMatrix) ? LFMatrix : HFMatrix;
+            auto& pos = (scope == ReaderScope::LFMatrix) ? lfmatrix_pos : hfmatrix_pos;
+
 
             if(command == "order_gain")
             {
@@ -139,7 +143,7 @@ al::optional<std::string> AmbDecConf::load(const char *fname) noexcept
                 {
                     --toread;
                     istr >> value;
-                    if(curgain < al::size(gains))
+                    if(curgain < gains.size())
                         gains[curgain++] = value;
                 }
             }
